@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
+import org.carlmem.ctf.model.Team;
 import org.carlmem.ctf.repository.FlagCarrierRepository;
 import org.carlmem.ctf.service.broadcast.BroadcastService;
 import org.carlmem.ctf.service.team.PlayerTeamService;
@@ -35,7 +36,12 @@ public class FlagCarrierLocationServiceImpl implements FlagCarrierLocationServic
             }
 
             final var team = this.playerTeamService.getTeamByPlayerId(playerId);
-            if (team.getBaseCube().contains(player.getLocation())) {
+            boolean onBase = Optional.ofNullable(team)
+                    .map(Team::getBaseCube)
+                    .filter(base -> base.contains(player.getLocation()))
+                    .isPresent();
+
+            if (onBase) {
                 this.flagCarrierRepository.remove(playerId);
                 final var enemyTeamType = flagCarrier.teamType();
                 final var enemyTeam = this.teamService.getTeamByType(enemyTeamType);

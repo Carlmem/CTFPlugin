@@ -29,10 +29,7 @@ import org.carlmem.ctf.service.game.end.TimeoutGameEndHandler;
 import org.carlmem.ctf.service.game.end.WinGameEndHandler;
 import org.carlmem.ctf.service.game.requirement.GameStartRequirement;
 import org.carlmem.ctf.service.game.requirement.TeamFlagSetRequirement;
-import org.carlmem.ctf.service.game.reset.BossBarGameResetPart;
-import org.carlmem.ctf.service.game.reset.GameResetPart;
-import org.carlmem.ctf.service.game.reset.TeamGameResetPart;
-import org.carlmem.ctf.service.game.reset.TimerGameResetPart;
+import org.carlmem.ctf.service.game.reset.*;
 import org.carlmem.ctf.service.team.PlayerTeamServiceImpl;
 import org.carlmem.ctf.service.team.TeamServiceImpl;
 import org.carlmem.ctf.service.team.flag.FlagCarrierDropServiceImpl;
@@ -103,7 +100,8 @@ public class DependencyRegister {
         List<GameResetPart> gameResetParts = List.of(
                 new TeamGameResetPart(teamService, playerTeamService),
                 new TimerGameResetPart(timer),
-                new BossBarGameResetPart(bossBar, bossBarTime)
+                new BossBarGameResetPart(bossBar, bossBarTime),
+                new FlagCarrierGameResetPart(flagCarrierRepository)
         );
 
         final var gameResetService = new GameResetServiceImpl(gameResetParts);
