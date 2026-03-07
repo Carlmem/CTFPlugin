@@ -2,9 +2,12 @@ package org.carlmem.ctf.service.game;
 
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.carlmem.ctf.scheduler.Timer;
 import org.carlmem.ctf.model.Game;
+import org.carlmem.ctf.service.broadcast.BroadcastService;
 import org.carlmem.ctf.service.game.requirement.GameStartRequirement;
 
 import java.util.List;
@@ -17,6 +20,8 @@ public class GameStartServiceImpl implements GameStartService {
     private final Timer timer;
 
     private final BossBar gameBar;
+
+    private final BroadcastService broadcastService;
 
     private final List<GameStartRequirement> gameStartRequirements;
 
@@ -34,5 +39,6 @@ public class GameStartServiceImpl implements GameStartService {
         this.game.setStarted(true);
         this.timer.start();
         Bukkit.getOnlinePlayers().forEach(this.gameBar::addViewer);
+        this.broadcastService.broadcast(Component.text("Game started", NamedTextColor.GREEN));
     }
 }

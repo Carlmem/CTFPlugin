@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.carlmem.ctf.model.FlagCarrier;
 import org.carlmem.ctf.model.Team;
 import org.carlmem.ctf.repository.FlagCarrierRepository;
 import org.carlmem.ctf.service.broadcast.BroadcastService;
@@ -36,30 +38,31 @@ public class FlagCarrierLocationServiceImpl implements FlagCarrierLocationServic
             }
 
             final var team = this.playerTeamService.getTeamByPlayerId(playerId);
-            boolean onBase = Optional.ofNullable(team)
+            Optional.ofNullable(team)
                     .map(Team::getBaseCube)
                     .filter(base -> base.contains(player.getLocation()))
-                    .isPresent();
-
-            if (onBase) {
-                this.flagCarrierRepository.remove(playerId);
-                final var enemyTeamType = flagCarrier.teamType();
-                final var enemyTeam = this.teamService.getTeamByType(enemyTeamType);
-                final var enemyFlag = enemyTeam.getFlag();
-                final var enemyFlagSpawnLocation = enemyFlag.getSpawnLocation();
-
-                Optional.ofNullable(Bukkit.getEntity(flagCarrier.flagEntityId()))
-                        .ifPresent(Entity::remove);
-
-                FlagUtil.createFlagBlock(enemyFlag.getMaterial(), enemyFlagSpawnLocation);
-                enemyFlag.setBlockFlagCurrentLocation(enemyFlagSpawnLocation);
-                this.broadcastService.broadcast(
-                        player.displayName()
-                                .append(Component.text(" has successfully captured team " + enemyTeamType.name() + " flag"))
-                );
-
-                this.teamService.increaseScore(team);
-            }
+                    .ifPresent(cube -> this.carrierOnBase(player, flagCarrier, team));
         });
+    }
+
+    private void carrierOnBase(Player player, FlagCarrier flagCarrier, Team team) {
+        final var playerId = player.getUniqueId();
+        this.flagCarrierRepository.remove(playerId);
+        final var enemyTeamType = flagCarrier.teamType();
+        final var enemyTeam = this.teamService.getTeamByType(enemyTeamType);
+        final var enemyFlag = enemyTeam.getFlag();
+        final var enemyFlagSpawnLocation = enemyFlag.getSpawnLocation();
+
+        Optional.ofNullable(Bukkit.getEntity(flagCarrier.flagEntityId()))
+                .ifPresent(Entity::remove);
+
+        FlagUtil.createFlagBlock(enemyFlag.getMaterial(), enemyFlagSpawnLocation);
+        enemyFlag.setBlockFlagCurrentLocation(enemyFlagSpawnLocation);
+        this.broadcastService.broadcast(
+                player.displayName()
+                        .append(Component.text(" has successfully captured team " + enemyTeamType.name() + " flag"))
+        );
+
+        this.teamService.increaseScore(team);
     }
 }

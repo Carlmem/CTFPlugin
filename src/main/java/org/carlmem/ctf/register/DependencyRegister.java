@@ -109,9 +109,9 @@ public class DependencyRegister {
         final var gameEndService = new GameEndServiceImpl(game, gameResetService, gameEndHandlers);
 
         final var gameRequirements = new ArrayList<GameStartRequirement>();
-        gameRequirements.add(new TeamFlagSetRequirement(teamService));
+        gameRequirements.add(new TeamFlagSetRequirement(teamService, broadCastService));
 
-        final var gameStartService = new GameStartServiceImpl(game, timer, bossBar, gameRequirements);
+        final var gameStartService = new GameStartServiceImpl(game, timer, bossBar, broadCastService, gameRequirements);
 
         final var carrierLocationScheduler = new CarrierLocationScheduler(this.plugin, flagCarrierLocationService);
 

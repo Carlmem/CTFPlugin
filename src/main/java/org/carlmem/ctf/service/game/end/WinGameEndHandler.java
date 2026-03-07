@@ -21,6 +21,7 @@ public class WinGameEndHandler implements GameEndHandler {
         for (final var team : this.teamService.getAll()) {
             if (team.getScore() == this.scoreModel.maxScore()) {
                 this.broadcastService.broadcast(Component.text(team.getType().name().toLowerCase() + " has won the game!"));
+                break;
             }
         }
 

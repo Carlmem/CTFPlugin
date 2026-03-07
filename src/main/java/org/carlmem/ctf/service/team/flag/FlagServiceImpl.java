@@ -69,10 +69,19 @@ public class FlagServiceImpl implements FlagService {
             return;
         }
 
+        final var result = this.pickupTeamFlag(location, team);
+        if (result) {
+            return;
+        }
+
+        this.pickupEnemyFlag(player, location);
+    }
+
+    private boolean pickupTeamFlag(Location location, Team team) {
         final var flag = team.getFlag();
         final var spawnLoc = flag.getSpawnLocation();
         if (LocationUtil.isSame(spawnLoc, location)) {
-            return;
+            return true;
         }
 
         final var currentLoc = flag.getBlockFlagCurrentLocation();
@@ -81,12 +90,11 @@ public class FlagServiceImpl implements FlagService {
             FlagUtil.createFlagBlock(flag.getMaterial(), spawnLoc);
             flag.setBlockFlagCurrentLocation(spawnLoc);
             this.broadcastService.broadcast(Component.text(team.getType() + " retrieved their flag"));
-            return;
+            return true;
         }
 
-        this.pickupEnemyFlag(player, location);
+        return false;
     }
-
 
     private void pickupEnemyFlag(Player player, Location location) {
         final var team = this.getTeamByClickedFlag(location);
